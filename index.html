@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-Hant-HK">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,14 +7,17 @@
     <title>4C 班級網站</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Google Fonts (Noto Sans TC & Nunito for numbers) -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Nunito:wght@800&display=swap" rel="stylesheet">
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@800&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome Icons (點名系統圖示) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { 
-            font-family: 'Noto Sans TC', sans-serif; 
+            font-family: 'Noto Sans TC', 'Inter', sans-serif; 
             background-color: #fdfbf7;
             background-image: radial-gradient(#e5e7eb 1.5px, transparent 1.5px);
             background-size: 24px 24px;
+            -webkit-tap-highlight-color: transparent;
         }
         .number-font { font-family: 'Nunito', sans-serif; }
         
@@ -57,15 +60,23 @@
         #side-drawer {
             transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
+
+        /* 點名系統專用微調 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .status-btn { transition: all 0.15s ease; }
+        .status-btn:active { transform: scale(0.95); }
     </style>
 </head>
-<body class="text-gray-700 min-h-screen relative pb-12 overflow-x-hidden">
+<body class="text-gray-700 min-h-screen relative overflow-x-hidden">
 
     <!-- ================= 右上角三橫線選單按鈕 ================= -->
-    <button id="btn-open-menu" aria-label="開啟選單" class="fixed top-5 right-5 z-40 w-12 h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-lg flex flex-col justify-center items-center gap-1.5 transition-all transform hover:scale-105 active:scale-95">
-        <span class="w-6 h-0.5 bg-white rounded-full"></span>
-        <span class="w-6 h-0.5 bg-white rounded-full"></span>
-        <span class="w-6 h-0.5 bg-white rounded-full"></span>
+    <button id="btn-open-menu" aria-label="開啟選單" class="fixed top-3.5 right-4 sm:top-4 sm:right-5 z-40 w-11 h-11 sm:w-12 sm:h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-lg flex flex-col justify-center items-center gap-1.5 transition-all transform hover:scale-105 active:scale-95">
+        <span class="w-5 sm:w-6 h-0.5 bg-white rounded-full"></span>
+        <span class="w-5 sm:w-6 h-0.5 bg-white rounded-full"></span>
+        <span class="w-5 sm:w-6 h-0.5 bg-white rounded-full"></span>
     </button>
 
     <!-- ================= 側邊滑出導航選單 (Drawer) ================= -->
@@ -82,17 +93,17 @@
         </div>
 
         <nav id="drawer-menu-list" class="flex-1 overflow-y-auto divide-y divide-blue-900/50">
-            <!-- JavaScript 自動生成選單 -->
+            <!-- JavaScript 自動生成選單（ccs/admin 登入後會自動出現「班主任點名」） -->
         </nav>
 
         <div class="p-4 bg-[#071b30] border-t border-blue-900/60 text-xs text-blue-300/70 text-center">
-            4C！4C！快過海獅！ 🦭🦭
+            4C 班專屬數位資源中心
         </div>
     </aside>
 
     <!-- ================= 管理員安全登入視窗 (Modal) ================= -->
     <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-gray-100 relative animate-[fadeIn_0.2s_ease-out]">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-gray-100 relative">
             <button type="button" id="btn-close-login-modal" aria-label="關閉登入視窗" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center text-lg transition">
                 ✕
             </button>
@@ -102,29 +113,28 @@
                     🔐
                 </div>
                 <h2 class="text-2xl font-black text-gray-800">管理員安全登入</h2>
-                <p class="text-sm text-gray-500 mt-1">請使用 Firebase 授權之管理員電郵登入</p>
+                <p class="text-sm text-gray-500 mt-1">請使用授權之班主任或管理員電郵登入</p>
             </div>
 
-            <!-- 錯誤訊息提示區 -->
             <div id="login-error" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm font-bold text-center">
                 登入失敗
             </div>
 
             <form id="login-form" class="space-y-4">
                 <div>
-                    <label for="login-email" class="block text-sm font-bold text-gray-700 mb-1.5">管理員</label>
-                    <input type="email" id="login-email" required autocomplete="username" placeholder=""
+                    <label for="login-email" class="block text-sm font-bold text-gray-700 mb-1.5">電子郵件</label>
+                    <input type="email" id="login-email" required autocomplete="username" placeholder="ccs@coms.hk"
                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition">
                 </div>
 
                 <div>
                     <label for="login-password" class="block text-sm font-bold text-gray-700 mb-1.5">密碼</label>
-                    <input type="password" id="login-password" required autocomplete="current-password" placeholder=""
+                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition">
                 </div>
 
                 <button type="submit" id="btn-submit-login" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-black text-lg py-3.5 rounded-xl shadow-lg transition transform active:scale-98 flex justify-center items-center gap-2 mt-2">
-                    <span>🔓</span> 驗證並進入後台
+                    <span>🔓</span> 驗證並登入
                 </button>
             </form>
         </div>
@@ -157,17 +167,17 @@
         </div>
     </div>
 
-    <!-- Toast 提示訊息 -->
+    <!-- 主網站 Toast 提示訊息 -->
     <div id="toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-gray-900/90 backdrop-blur text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-3 border border-gray-700">
         <span id="toast-icon" class="text-xl">✨</span>
         <span id="toast-msg" class="font-bold tracking-wide">提示訊息</span>
     </div>
 
-    <!-- ================= 前台首頁視圖 ================= -->
-    <div id="main-view" style="display: block;">
+    <!-- ================= 1. 前台首頁視圖 ================= -->
+    <div id="main-view" style="display: block;" class="pb-12">
         <div class="max-w-4xl mx-auto px-4 py-8 space-y-8">
             
-            <!-- 1. 頂部橫幅 Hero Banner -->
+            <!-- 頂部橫幅 Hero Banner -->
             <header class="text-center py-12 px-6 glass-card rounded-[2.5rem] relative overflow-hidden group hover-lift mt-4">
                 <div class="absolute -top-12 -left-12 w-40 h-40 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 group-hover:opacity-50 transition-opacity duration-500"></div>
                 <div class="absolute -bottom-12 -right-12 w-40 h-40 bg-yellow-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 group-hover:opacity-50 transition-opacity duration-500"></div>
@@ -184,7 +194,7 @@
                 </div>
             </header>
 
-            <!-- 2. 即時資訊小看板 (日期與倒數) -->
+            <!-- 即時資訊小看板 (日期與倒數) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="glass-card hover-lift rounded-3xl p-6 text-center flex flex-col justify-center items-center relative overflow-hidden">
                     <div class="absolute top-0 w-full h-1 bg-gradient-to-r from-yellow-300 to-yellow-400"></div>
@@ -201,9 +211,8 @@
                 </div>
             </div>
 
-            <!-- 3. 功課與通告 -->
+            <!-- 功課與通告 -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- 今日功課 -->
                 <div class="glass-card hover-lift rounded-3xl p-6 md:p-8 relative">
                     <div class="absolute -left-2 top-8 w-4 h-12 bg-yellow-400 rounded-r-lg"></div>
                     <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
@@ -214,7 +223,6 @@
                         <li>載入中...</li>
                     </ul>
                 </div>
-                <!-- 最新通告 -->
                 <div class="glass-card hover-lift rounded-3xl p-6 md:p-8 relative">
                     <div class="absolute -left-2 top-8 w-4 h-12 bg-blue-400 rounded-r-lg"></div>
                     <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
@@ -227,7 +235,7 @@
                 </div>
             </div>
 
-            <!-- 4. 榮譽榜 -->
+            <!-- 榮譽榜 -->
             <div class="glass-card rounded-[2.5rem] p-8 md:p-10 text-center relative overflow-hidden">
                 <div class="absolute top-0 right-0 p-8 opacity-10 text-8xl pointer-events-none">🏆</div>
                 
@@ -255,7 +263,7 @@
                 </div>
             </div>
 
-            <!-- 5. 給家長的話 -->
+            <!-- 給家長的話 -->
             <div class="glass-card hover-lift rounded-[2.5rem] p-8 md:p-10 text-center mt-4 border-t-4 border-t-pink-300">
                 <h3 class="text-2xl font-bold mb-6 inline-flex justify-center items-center gap-3 bg-pink-50 text-pink-600 px-6 py-2 rounded-full">
                     💌 班主任的話
@@ -273,8 +281,8 @@
         </div>
     </div>
 
-    <!-- ================= 班級相簿視圖 (獨立頁面) ================= -->
-    <div id="album-view" style="display: none;">
+    <!-- ================= 2. 班級相簿視圖 ================= -->
+    <div id="album-view" style="display: none;" class="pb-12">
         <div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
             <div class="glass-card rounded-3xl p-6 md:p-8 flex flex-col sm:flex-row justify-between items-center gap-4 mt-4 border-t-4 border-slate-700">
                 <div class="flex items-center gap-3">
@@ -289,14 +297,280 @@
                 </button>
             </div>
 
-            <div id="album-folders-container" class="space-y-4">
-                <!-- JavaScript 自動生成活動資料夾與相片牆 -->
+            <div id="album-folders-container" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ================= 3. 班主任點名及請假信追蹤系統視圖 (僅登入後可進入) ================= -->
+    <div id="attendance-view" style="display: none;" class="min-h-screen flex flex-col bg-[#f8fafc] text-[#1e293b]">
+        <!-- 點名系統頂部導覽列（右側預留空間避開懸浮選單按鈕） -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto pl-4 sm:pl-6 lg:pl-8 pr-20 sm:pr-24 h-16 flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                    <div class="bg-blue-600 text-white p-2 rounded-xl shadow-sm shrink-0">
+                        <i class="fa-solid fa-clipboard-user text-xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2 flex-wrap">
+                            <span class="truncate">班主任點名及請假信追蹤</span>
+                            <span id="headerClassBadge" class="bg-blue-100 text-blue-700 text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full shrink-0">4C</span>
+                            <span id="syncStatusBadge" onclick="syncFromCloud(true)" title="點擊立即從雲端同步" class="cursor-pointer bg-slate-100 text-slate-600 text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-slate-200 transition shrink-0">
+                                <i class="fa-solid fa-rotate fa-spin text-blue-500"></i>
+                                <span class="hidden md:inline">同步中...</span>
+                            </span>
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- 右側功能按鈕 -->
+                <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+                    <button onclick="openCloudSheet()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
+                        <i class="fa-solid fa-table text-emerald-600"></i>
+                        <span class="hidden sm:inline">近30日試算表</span>
+                    </button>
+                    <button onclick="openRosterModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition" title="班別及名單">
+                        <i class="fa-solid fa-users-gear text-slate-600"></i>
+                        <span class="hidden lg:inline">班別及名單</span>
+                    </button>
+                    <button onclick="openDataModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition" title="匯出 / 備份">
+                        <i class="fa-solid fa-file-export text-slate-600"></i>
+                        <span class="hidden lg:inline">匯出 / 備份</span>
+                    </button>
+                    <button onclick="switchView('main')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition" title="返回首頁">
+                        <i class="fa-solid fa-house"></i>
+                        <span class="hidden md:inline">首頁</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 點名系統主內容區 -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <!-- 頂部統計儀表板 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">所選日期缺席人數</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="statTodayAbsent" class="text-2xl sm:text-3xl font-bold text-rose-600">0</span>
+                            <span class="text-xs text-slate-400">人 (遲到: <span id="statTodayLate" class="font-semibold text-amber-600">0</span>)</span>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-user-xmark"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200 bg-gradient-to-br from-white to-amber-50/40 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-amber-800">累積欠交請假信</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="statPendingLetters" class="text-2xl sm:text-3xl font-bold text-amber-600">0</span>
+                            <span class="text-xs text-amber-700/80">封 (涉及 <span id="statPendingStudents" class="font-bold">0</span> 位學生)</span>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">已收回請假信總數</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="statSubmittedLetters" class="text-2xl sm:text-3xl font-bold text-emerald-600">0</span>
+                            <span class="text-xs text-slate-400">封</span>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 手機分頁切換器 -->
+            <div class="flex lg:hidden bg-slate-200/80 p-1 rounded-xl">
+                <button id="tabBtnRollCall" onclick="switchMobileTab('rollcall')" class="flex-1 py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition">
+                    <i class="fa-solid fa-list-check mr-1.5"></i>每日點名
+                </button>
+                <button id="tabBtnLetters" onclick="switchMobileTab('letters')" class="flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 transition relative">
+                    <i class="fa-solid fa-envelope mr-1.5"></i>請假信追蹤
+                    <span id="mobileBadgeCount" class="ml-1 bg-amber-500 text-white text-xs px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+            </div>
+
+            <!-- 雙欄主工作區 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左欄：每日點名 -->
+                <section id="sectionRollCall" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeDate(-1)" class="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl shadow-sm transition active:scale-95">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <div class="relative flex-1 sm:flex-initial">
+                                <input type="date" id="datePicker" onchange="onDateChange(this.value)" class="w-full sm:w-auto px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm sm:text-base font-bold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <button onclick="changeDate(1)" class="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl shadow-sm transition active:scale-95">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                            <button onclick="goToToday()" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-bold rounded-xl transition">今日</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+                            <span id="dayOfWeekLabel" class="text-sm font-medium text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200"></span>
+                            
+                            <div class="flex items-center gap-2">
+                                <button onclick="markAllPresent()" class="text-xs font-medium text-slate-500 hover:text-blue-600 px-2.5 py-1.5 rounded-lg hover:bg-blue-50 transition border border-transparent">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>全班出席
+                                </button>
+                                <button id="submitCloudBtn" onclick="submitAttendanceToCloud()" class="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg shadow-sm transition flex items-center">
+                                    <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>提交今日紀錄
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divide-y divide-slate-100 max-h-[68vh] overflow-y-auto" id="studentRollCallList"></div>
+                </section>
+
+                <!-- 右欄：請假信追蹤 -->
+                <section id="sectionLetters" class="lg:col-span-5 space-y-6 hidden lg:block">
+                    <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-amber-100 bg-amber-50/60 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                                    <i class="fa-solid fa-exclamation"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-base sm:text-lg font-bold text-slate-800">欠交請假信名單</h2>
+                                    <p class="text-xs text-slate-500">學生交回後，請剔選對應日期</p>
+                                </div>
+                            </div>
+                            <span id="pendingHeaderBadge" class="bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">0 封欠交</span>
+                        </div>
+                        <div id="pendingLettersContainer" class="p-4 space-y-3 max-h-[55vh] overflow-y-auto"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <button onclick="toggleSubmittedHistory()" class="w-full p-4 flex items-center justify-between bg-slate-50/70 hover:bg-slate-100/70 transition text-left">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-folder-open text-emerald-600"></i>
+                                <span class="font-bold text-slate-700 text-sm sm:text-base">已交請假信紀錄</span>
+                                <span id="submittedCountBadge" class="bg-slate-200 text-slate-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                            </div>
+                            <i id="submittedChevron" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+                        </button>
+                        <div id="submittedHistoryContainer" class="hidden border-t border-slate-100 divide-y divide-slate-100 max-h-64 overflow-y-auto"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- 點名系統專用 Toast 提示 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 點名系統 Modal 1: 班別設定 -->
+    <div id="rosterModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-users-gear text-blue-600 mr-2"></i>班別及學生名單設定</h3>
+                <button onclick="closeRosterModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">班別名稱</label>
+                    <input type="text" id="inputClassName" placeholder="例如：4C" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-sm font-bold text-slate-700">學生名單 (每行一位)</label>
+                        <span class="text-xs text-slate-400">格式：學號 姓名 (例：1 陳大文)</span>
+                    </div>
+                    <textarea id="inputStudentList" rows="10" placeholder="1 陳大文&#10;2 李小明" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono leading-relaxed"></textarea>
+                </div>
+                <div class="bg-blue-50 text-blue-800 text-xs p-3 rounded-xl flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info mt-0.5 text-blue-600"></i>
+                    <span>修改名單時，只要學號保持不變，該學號過往的紀錄將會完整保留。</span>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+                <button onclick="closeRosterModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition">取消</button>
+                <button onclick="saveRoster()" class="px-5 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition">儲存設定</button>
             </div>
         </div>
     </div>
 
-    <!-- ================= 後台管理視圖 ================= -->
-    <div id="admin-view" style="display: none;" class="max-w-3xl mx-auto px-4 py-8">
+    <!-- 點名系統 Modal 2: 資料管理 -->
+    <div id="dataModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-database text-blue-600 mr-2"></i>雲端連結、匯出報表與資料管理</h3>
+                <button onclick="closeDataModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="p-4 border border-emerald-200 bg-emerald-50/40 rounded-xl space-y-2">
+                    <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-table text-emerald-600 text-base"></i>查看 Google 試算表 (近 30 日及總表)
+                    </h4>
+                    <p class="text-xs text-slate-600">開啟雲端試算表切換至「近30日紀錄」分頁查看，或於試算表內選擇「檔案 ＞ 下載 ＞ Excel (.xlsx)」。</p>
+                    <button onclick="openCloudSheet()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition shadow-sm">
+                        <i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i>開啟雲端試算表
+                    </button>
+                </div>
+                <div class="p-4 border border-slate-200 rounded-xl space-y-2">
+                    <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-file-csv text-blue-600 text-base"></i>本機直接下載 Excel / CSV 報表
+                    </h4>
+                    <p class="text-xs text-slate-500">直接將目前系統中的缺席、遲到及請假信紀錄匯出成試算表。</p>
+                    <button onclick="exportCSV()" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow-sm">
+                        <i class="fa-solid fa-download mr-1.5"></i>下載 CSV 報表
+                    </button>
+                </div>
+                <div class="p-4 border border-slate-200 rounded-xl space-y-3">
+                    <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-slate-600 text-base"></i>本機備份與還原 (JSON)
+                    </h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="exportJSON()" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition">
+                            <i class="fa-solid fa-cloud-arrow-down mr-1"></i>下載備份檔
+                        </button>
+                        <label class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition text-center cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>匯入還原
+                            <input type="file" id="importFileInput" accept=".json" onchange="importJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex justify-end">
+                    <button onclick="confirmClearAll()" class="text-xs font-medium text-rose-500 hover:underline">
+                        <i class="fa-solid fa-trash-can mr-1"></i>清空本機暫存紀錄
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 點名系統 Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+            <div class="flex items-center gap-3 text-amber-600">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                <h3 id="confirmTitle" class="text-lg font-bold text-slate-800">確認操作</h3>
+            </div>
+            <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">確定要執行此操作嗎？</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">取消</button>
+                <button id="confirmActionBtn" class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 4. 後台管理視圖 ================= -->
+    <div id="admin-view" style="display: none;" class="max-w-3xl mx-auto px-4 py-8 pb-12">
         <div class="glass-card rounded-[2.5rem] p-8 md:p-10 border-t-8 border-gray-800 relative overflow-hidden mt-4">
             <div class="absolute -right-20 -top-20 text-[15rem] opacity-5 pointer-events-none">⚙️</div>
             
@@ -310,7 +584,10 @@
                         <span>●</span> 已登入管理員帳號
                     </p>
                 </div>
-                <div class="flex items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-admin-to-attendance" class="bg-emerald-50 border-2 border-emerald-200 hover:bg-emerald-600 hover:border-emerald-600 text-emerald-700 hover:text-white px-4 py-2.5 rounded-xl font-bold transition-all shadow-sm flex items-center gap-1.5 text-sm">
+                        <span>📋</span> 班主任點名
+                    </button>
                     <button id="btn-back-home" class="bg-white border-2 border-gray-200 hover:border-gray-800 hover:bg-gray-800 hover:text-white px-4 py-2.5 rounded-xl font-bold transition-all shadow-sm flex items-center gap-1.5 text-sm">
                         <span>🔙</span> 返回首頁
                     </button>
@@ -322,39 +599,44 @@
             
             <div class="space-y-8 relative z-10">
 
-                <!-- 1. 班級相簿管理區塊 -->
-                <div class="bg-slate-100/80 p-6 rounded-2xl border border-slate-300 shadow-sm">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
-                        <label class="flex items-center gap-2 font-bold text-slate-800 text-lg">
-                            <span>📸</span> 班級相簿管理（活動資料夾與照片）
-                        </label>
-                        <button type="button" id="btn-add-album" class="bg-slate-700 hover:bg-slate-800 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
-                            <span>＋</span> 新增活動相簿
-                        </button>
+                <!-- ===== 僅限超級管理員 (admin@coms.hk) 可見及修改之區塊 ===== -->
+                <div id="super-admin-only-sections" style="display: none;" class="space-y-8">
+                    <!-- 1. 班級相簿管理區塊 -->
+                    <div class="bg-slate-100/80 p-6 rounded-2xl border border-slate-300 shadow-sm">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+                            <label class="flex items-center gap-2 font-bold text-slate-800 text-lg">
+                                <span>📸</span> 班級相簿管理（活動資料夾與照片）
+                                <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Admin 專用</span>
+                            </label>
+                            <button type="button" id="btn-add-album" class="bg-slate-700 hover:bg-slate-800 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                <span>＋</span> 新增活動相簿
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4 leading-relaxed bg-white/70 p-3 rounded-xl border border-slate-200">
+                            💡 <b>照片存放小貼士：</b><br>
+                            您可以把照片上傳到 GitHub 專案中的 <code>photos</code> 資料夾，然後在下方輸入 <code>photos/檔名.jpg</code>（每行一張）；或者直接貼上網路圖片網址（<code>https://...</code>）。
+                        </p>
+                        
+                        <div id="admin-albums-list" class="space-y-4"></div>
                     </div>
-                    <p class="text-xs text-slate-600 mb-4 leading-relaxed bg-white/70 p-3 rounded-xl border border-slate-200">
-                        💡 <b>照片存放小貼士：</b><br>
-                        您可以把照片上傳到 GitHub 專案中的 <code>photos</code> 資料夾，然後在下方輸入 <code>photos/檔名.jpg</code>（每行一張）；或者直接貼上網路圖片網址（<code>https://...</code>）。
-                    </p>
-                    
-                    <div id="admin-albums-list" class="space-y-4">
-                        <!-- JavaScript 自動生成每個相簿的編輯卡片 -->
+
+                    <!-- 2. 側邊選單與訓練連結管理 -->
+                    <div class="bg-blue-50/70 p-6 rounded-2xl border border-blue-200 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 transition-all">
+                        <label class="flex items-center gap-2 font-bold mb-2 text-blue-900 text-lg">
+                            <span>☰</span> 右上角側邊選單（頁面與訓練連結）
+                            <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Admin 專用</span>
+                        </label>
+                        <p class="text-xs text-blue-700 mb-3 leading-relaxed">
+                            💡 <b>格式說明：</b><br>
+                            • <b>網站內部頁面：</b><code>首頁 | #top</code> 或 <code>班級相簿 | #album</code><br>
+                            • <b>主分類（可展開）：</b>直接輸入名稱，例如 <code>數學特訓營</code><br>
+                            • <b>子連結（開頭加「- 」）：</b>輸入 <code>- 乘法練習 | https://你的網址</code>
+                        </p>
+                        <textarea id="edit-menu" rows="8" class="w-full p-4 bg-white border border-blue-200 rounded-xl focus:outline-none font-mono text-sm leading-relaxed"></textarea>
                     </div>
                 </div>
 
-                <!-- 2. 側邊選單與訓練連結管理 -->
-                <div class="bg-blue-50/70 p-6 rounded-2xl border border-blue-200 shadow-sm focus-within:ring-2 focus-within:ring-blue-500 transition-all">
-                    <label class="flex items-center gap-2 font-bold mb-2 text-blue-900 text-lg">
-                        <span>☰</span> 右上角側邊選單（頁面與訓練連結）
-                    </label>
-                    <p class="text-xs text-blue-700 mb-3 leading-relaxed">
-                        💡 <b>格式說明：</b><br>
-                        • <b>網站內部頁面：</b><code>首頁 | #top</code> 或 <code>班級相簿 | #album</code><br>
-                        • <b>主分類（可展開）：</b>直接輸入名稱，例如 <code>數學特訓營</code><br>
-                        • <b>子連結（開頭加「- 」）：</b>輸入 <code>- 乘法練習 | https://你的網址</code>
-                    </p>
-                    <textarea id="edit-menu" rows="8" class="w-full p-4 bg-white border border-blue-200 rounded-xl focus:outline-none font-mono text-sm leading-relaxed"></textarea>
-                </div>
+                <!-- ===== 以下區塊：超級管理員與 ccs@coms.hk 皆可檢視與修改 ===== -->
 
                 <!-- 3. 目標日期設定 -->
                 <div class="bg-white/80 p-6 rounded-2xl border border-gray-100 shadow-sm focus-within:ring-2 focus-within:ring-blue-400 transition-all">
@@ -412,7 +694,7 @@
     </div>
 
     <!-- 頁尾與管理員入口 -->
-    <footer class="text-center text-gray-400 text-sm font-medium mt-12 pb-8">
+    <footer id="site-footer" class="text-center text-gray-400 text-sm font-medium mt-8 pb-8">
         &copy; 2026 4C 班級專頁. All rights reserved. 
         <span class="mx-2 opacity-50">|</span> 
         <button id="btn-login" class="hover:text-gray-800 transition-colors inline-flex items-center gap-1">
@@ -426,7 +708,11 @@
         import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        // 您的 Firebase 金鑰設定（不包含任何密碼）
+        // 權限帳號設定
+        const SUPER_ADMIN_EMAIL = "admin@coms.hk";
+        const TEACHER_EMAIL = "ccs@coms.hk";
+
+        // Firebase 專案金鑰設定
         const firebaseConfig = {
             apiKey: "AIzaSyBFFpZFZl4ckwJPnW4G0_cQ6qQrkzAAeE8",
             authDomain: "class-4c.firebaseapp.com",
@@ -466,10 +752,7 @@
                 photos: [
                     "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=800&q=80",
                     "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1571008887538-b36bb32f4571?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80"
+                    "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=800&q=80"
                 ]
             }
         ];
@@ -498,22 +781,53 @@
             isCloudConnected = false;
         }
 
+        // ================= 身分判斷輔助函數 =================
+        function isSuperAdminUser() {
+            return currentUser && currentUser.email && currentUser.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+        }
+
+        function isAuthorizedStaff() {
+            if (!currentUser || !currentUser.email) return false;
+            const email = currentUser.email.toLowerCase();
+            return email === SUPER_ADMIN_EMAIL.toLowerCase() || email === TEACHER_EMAIL.toLowerCase();
+        }
+
         // ================= Firebase Auth 狀態監聽 =================
         if (auth) {
             onAuthStateChanged(auth, (user) => {
                 currentUser = user;
                 const loginBtn = document.getElementById('btn-login');
                 const userBadge = document.getElementById('admin-user-badge');
-                if (user) {
+                const superAdminPanel = document.getElementById('super-admin-only-sections');
+
+                if (user && isAuthorizedStaff()) {
+                    const isSuper = isSuperAdminUser();
+                    const roleLabel = isSuper ? "超級管理員" : "班主任";
+                    
                     loginBtn.innerHTML = `⚙️ 管理員後台 (${escapeHtml(user.email)})`;
                     loginBtn.classList.add('text-blue-600', 'font-bold');
+
                     if (userBadge) {
-                        userBadge.innerHTML = `<span>●</span> 已登入：${escapeHtml(user.email)}`;
+                        userBadge.innerHTML = `<span>●</span> 已登入：${escapeHtml(user.email)}（${roleLabel}）`;
                     }
+
+                    // 只有 admin@coms.hk 能看到並修改「班級相簿」與「側邊選單」
+                    if (superAdminPanel) {
+                        superAdminPanel.style.display = isSuper ? 'block' : 'none';
+                    }
+
+                    // 登入成功後初始化點名系統並從 Google Sheets 同步
+                    initAttendanceApp();
                 } else {
                     loginBtn.innerHTML = `🔒 管理員登入`;
                     loginBtn.classList.remove('text-blue-600', 'font-bold');
+                    if (superAdminPanel) {
+                        superAdminPanel.style.display = 'none';
+                    }
                 }
+
+                // 重新渲染側邊選單（決定是否出現「📋 班主任點名」）
+                renderDrawerMenu(classData.menuRaw);
             });
         }
 
@@ -563,7 +877,7 @@
                 closeLoginModal();
                 populateAdminForm();
                 switchView('admin');
-                showToast("管理員身分已驗證", "🔓");
+                showToast("身分驗證成功，已進入管理後台", "🔓");
             } catch (error) {
                 let errMsg = "登入失敗，請檢查電郵或密碼。";
                 if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
@@ -577,17 +891,33 @@
                 loginErrorBox.classList.remove('hidden');
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>🔓</span> 驗證並進入後台`;
+                submitBtn.innerHTML = `<span>🔓</span> 驗證並登入`;
             }
         });
 
         // ================= 視圖切換控制 =================
         function switchView(view) {
+            if (view === 'attendance' && !isAuthorizedStaff()) {
+                showToast("🔒 請先登入班主任或管理員帳號", "⚠️");
+                openLoginModal();
+                return;
+            }
+            if (view === 'admin' && !isAuthorizedStaff()) {
+                openLoginModal();
+                return;
+            }
+
             document.getElementById('main-view').style.display = (view === 'main') ? 'block' : 'none';
             document.getElementById('album-view').style.display = (view === 'album') ? 'block' : 'none';
+            document.getElementById('attendance-view').style.display = (view === 'attendance') ? 'flex' : 'none';
             document.getElementById('admin-view').style.display = (view === 'admin') ? 'block' : 'none';
+
+            if (view === 'attendance') {
+                initAttendanceApp();
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+        window.switchView = switchView;
 
         // ================= 側邊欄開關控制 =================
         const drawer = document.getElementById('side-drawer');
@@ -635,7 +965,19 @@
                 }
             });
 
-            container.innerHTML = items.map((item, idx) => {
+            // 登入成功後（ccs@coms.hk 或 admin@coms.hk），在導航選單出現「班主任點名」分頁
+            let staffMenuHtml = '';
+            if (isAuthorizedStaff()) {
+                staffMenuHtml = `
+                    <a href="#attendance" 
+                       class="drawer-nav-link block px-6 py-4 font-bold text-base bg-emerald-900/45 hover:bg-emerald-800/70 text-emerald-200 transition flex justify-between items-center border-l-4 border-emerald-400">
+                        <span class="flex items-center gap-2"><span>📋</span> 班主任點名</span>
+                        <span class="text-[11px] bg-emerald-600/90 text-white px-2 py-0.5 rounded-full">專屬系統</span>
+                    </a>
+                `;
+            }
+
+            const normalMenuHtml = items.map((item, idx) => {
                 if (item.children.length > 0) {
                     const subHtml = item.children.map(sub => {
                         const isInternal = sub.url.startsWith('#');
@@ -671,6 +1013,8 @@
                 }
             }).join('');
 
+            container.innerHTML = staffMenuHtml + normalMenuHtml;
+
             container.querySelectorAll('.menu-accordion-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const target = document.getElementById(btn.dataset.target);
@@ -689,6 +1033,8 @@
                         closeDrawer();
                         if (href === '#album') {
                             switchView('album');
+                        } else if (href === '#attendance') {
+                            switchView('attendance');
                         } else {
                             switchView('main');
                         }
@@ -833,7 +1179,7 @@
             }
         });
 
-        // ================= 後台：動態相簿管理編輯器 =================
+        // ================= 後台：動態相簿管理編輯器 (僅限 Super Admin) =================
         let editingAlbums = [];
 
         function renderAdminAlbumsEditor() {
@@ -912,10 +1258,9 @@
         }
 
         document.getElementById('btn-add-album').addEventListener('click', () => {
-            const todayStr = new Date().toISOString().split('T')[0];
             editingAlbums.unshift({
                 title: "新活動相簿",
-                date: todayStr,
+                date: getTodayStr(),
                 defaultOpen: true,
                 photos: []
             });
@@ -924,11 +1269,13 @@
 
         // ================= 工具與資料更新函數 =================
         function escapeHtml(str) {
-            return String(str || '')
+            if (!str) return '';
+            return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
         function showToast(msg, icon = "✨") {
@@ -974,11 +1321,19 @@
         }
 
         function populateAdminForm() {
-            let menuVal = classData.menuRaw || defaultMenuRaw;
-            if (!menuVal.includes('#album')) {
-                menuVal = `首頁 | #top\n班級相簿 | #album\n` + menuVal.replace(/^首頁\s*\|\s*#top\s*\n?/m, '');
+            const isSuper = isSuperAdminUser();
+            document.getElementById('super-admin-only-sections').style.display = isSuper ? 'block' : 'none';
+
+            if (isSuper) {
+                let menuVal = classData.menuRaw || defaultMenuRaw;
+                if (!menuVal.includes('#album')) {
+                    menuVal = `首頁 | #top\n班級相簿 | #album\n` + menuVal.replace(/^首頁\s*\|\s*#top\s*\n?/m, '');
+                }
+                document.getElementById('edit-menu').value = menuVal;
+                editingAlbums = JSON.parse(JSON.stringify(classData.albums || defaultAlbums));
+                renderAdminAlbumsEditor();
             }
-            document.getElementById('edit-menu').value = menuVal;
+
             document.getElementById('edit-countdown-title').value = classData.countdownTitle;
             document.getElementById('edit-countdown-date').value = classData.countdownDate;
             document.getElementById('edit-homework').value = classData.homework.join('\n');
@@ -986,9 +1341,6 @@
             document.getElementById('edit-h1').value = classData.honors.h1;
             document.getElementById('edit-h2').value = classData.honors.h2;
             document.getElementById('edit-h3').value = classData.honors.h3;
-
-            editingAlbums = JSON.parse(JSON.stringify(classData.albums || defaultAlbums));
-            renderAdminAlbumsEditor();
         }
 
         function loadData() {
@@ -1019,8 +1371,8 @@
         }
 
         async function saveData() {
-            if (isCloudConnected && !currentUser) {
-                showToast("❌ 登入已過期，請重新登入管理員帳號", "⚠️");
+            if (isCloudConnected && !isAuthorizedStaff()) {
+                showToast("❌ 登入已過期，請重新登入", "⚠️");
                 openLoginModal();
                 return;
             }
@@ -1030,15 +1382,7 @@
             btn.disabled = true;
             btn.classList.add('opacity-80');
 
-            const cleanedAlbums = editingAlbums.map(a => ({
-                title: (a.title || '未命名活動').trim(),
-                date: a.date || '',
-                defaultOpen: Boolean(a.defaultOpen),
-                photos: (a.photos || []).map(p => p.trim()).filter(Boolean)
-            }));
-
-            const newData = {
-                menuRaw: document.getElementById('edit-menu').value || defaultMenuRaw,
+            const payloadToSave = {
                 countdownTitle: document.getElementById('edit-countdown-title').value || '目標',
                 countdownDate: document.getElementById('edit-countdown-date').value || classData.countdownDate,
                 homework: document.getElementById('edit-homework').value.split('\n').filter(i => i.trim() !== ''),
@@ -1047,21 +1391,31 @@
                     h1: document.getElementById('edit-h1').value || '從缺',
                     h2: document.getElementById('edit-h2').value || '從缺',
                     h3: document.getElementById('edit-h3').value || '從缺'
-                },
-                albums: cleanedAlbums
+                }
             };
+
+            // 只有 admin@coms.hk 才寫入 albums 與 menuRaw
+            if (isSuperAdminUser()) {
+                payloadToSave.menuRaw = document.getElementById('edit-menu').value || defaultMenuRaw;
+                payloadToSave.albums = editingAlbums.map(a => ({
+                    title: (a.title || '未命名活動').trim(),
+                    date: a.date || '',
+                    defaultOpen: Boolean(a.defaultOpen),
+                    photos: (a.photos || []).map(p => p.trim()).filter(Boolean)
+                }));
+            }
 
             if (isCloudConnected) {
                 try {
-                    await setDoc(doc(db, "website", "content"), newData);
-                    showToast("✅ 已成功發布至首頁與相簿！", "🚀");
+                    await setDoc(doc(db, "website", "content"), payloadToSave, { merge: true });
+                    showToast("✅ 已成功發布更新！", "🚀");
                 } catch (error) {
                     console.error("寫入失敗：", error);
-                    showToast("❌ 權限不足！請確認 Firestore 規則中的管理員電郵是否相符", "⚠️");
+                    showToast("❌ 權限不足！請確認 Firestore 規則與登入帳號", "⚠️");
                 }
             } else {
-                localStorage.setItem('class4C_data', JSON.stringify(newData));
-                classData = newData;
+                classData = { ...classData, ...payloadToSave };
+                localStorage.setItem('class4C_data', JSON.stringify(classData));
                 renderDataToUI();
                 showToast("✨ 已儲存於本機", "💾");
             }
@@ -1076,9 +1430,10 @@
         // ================= 按鈕導航綁定 =================
         document.getElementById('btn-go-album-hero').addEventListener('click', () => switchView('album'));
         document.getElementById('btn-back-from-album').addEventListener('click', () => switchView('main'));
+        document.getElementById('btn-admin-to-attendance').addEventListener('click', () => switchView('attendance'));
 
         document.getElementById('btn-login').addEventListener('click', () => {
-            if (currentUser) {
+            if (isAuthorizedStaff()) {
                 populateAdminForm();
                 switchView('admin');
             } else {
@@ -1093,12 +1448,792 @@
                 await signOut(auth);
             }
             switchView('main');
-            showToast("已安全登出管理員帳號", "👋");
+            showToast("已安全登出帳號", "👋");
         });
 
         document.getElementById('btn-save').addEventListener('click', saveData);
 
         loadData();
+
+        // =========================================================================
+        // 班主任點名及請假信追蹤系統 (完整整合版)
+        // =========================================================================
+        const STORAGE_KEY = 'hk_teacher_attendance_v1';
+        const SHEET_URL_KEY = 'hk_teacher_sheet_url_v1';
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpKJE3Z1MMqBcPaNDRaRkvfUl-D09xU1TmnA5OSobo8o2DmW9cJLU6hDWx7l8zvJ7b/exec';
+
+        const defaultClassData = {
+            className: '4C',
+            students: [
+                {id: '1', name: '陳昊朗'}, {id: '2', name: '鄭學昇'}, {id: '3', name: '張嘉兒'},
+                {id: '4', name: '鍾卓軒'}, {id: '5', name: '鍾文龍'}, {id: '6', name: '馮子龍'},
+                {id: '7', name: '簡錦泰'}, {id: '8', name: '郭心妍'}, {id: '9', name: '劉曉駿'},
+                {id: '10', name: '羅卓熹'}, {id: '11', name: '梁逸妍'}, {id: '12', name: '林佳敬'},
+                {id: '13', name: '呂詩婷'}, {id: '14', name: '羅慧'}, {id: '15', name: '莫家裕'},
+                {id: '16', name: '敖瑄苗'}, {id: '17', name: '彭卉君'}, {id: '18', name: '潘卓立'},
+                {id: '19', name: '蘇煒庭'}, {id: '20', name: '蔡恩悅'}, {id: '21', name: '徐梓軒'},
+                {id: '22', name: '王振熙'}, {id: '23', name: '黃筠善'}, {id: '24', name: '吳帥毅'},
+                {id: '25', name: '邱凱喬'}, {id: '26', name: '余悅晴'}, {id: '27', name: '張柏基'},
+                {id: '28', name: '鍾國駿'}, {id: '29', name: '謝天御'}, {id: '30', name: '李曉瑤'}
+            ],
+            records: {}
+        };
+
+        let appState = JSON.parse(JSON.stringify(defaultClassData));
+        let lastKnownToday = getTodayStr();
+        let currentDate = lastKnownToday;
+        let cloudSheetUrl = localStorage.getItem(SHEET_URL_KEY) || '';
+        let isSubmittedExpanded = false;
+        let isSubmitting = false;
+        let isAttendanceInitialized = false;
+
+        function getTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getOffsetDateStr(baseDateStr, offsetDays) {
+            const parts = baseDateStr.split('-');
+            const date = new Date(parts[0], parts[1] - 1, parts[2]);
+            date.setDate(date.getDate() + offsetDays);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getChineseDayOfWeek(dateStr) {
+            const parts = dateStr.split('-');
+            const date = new Date(parts[0], parts[1] - 1, parts[2]);
+            const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            return days[date.getDay()];
+        }
+
+        function initAttendanceApp() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+                        appState = parsed;
+                    }
+                } catch (e) {
+                    appState = JSON.parse(JSON.stringify(defaultClassData));
+                }
+            }
+
+            if (!isAttendanceInitialized) {
+                currentDate = getTodayStr();
+                lastKnownToday = currentDate;
+                document.getElementById('datePicker').value = currentDate;
+                isAttendanceInitialized = true;
+            }
+            renderAttendanceAll();
+            syncFromCloud(false);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && isAuthorizedStaff()) {
+                const actualToday = getTodayStr();
+                if (actualToday !== lastKnownToday) {
+                    lastKnownToday = actualToday;
+                    currentDate = actualToday;
+                    document.getElementById('datePicker').value = currentDate;
+                    renderAttendanceAll();
+                    attShowToast(`已自動切換至今日 (${currentDate})`, 'info');
+                }
+                syncFromCloud(false);
+            }
+        });
+
+        function updateSyncBadge(state) {
+            const badge = document.getElementById('syncStatusBadge');
+            if (!badge) return;
+            if (state === 'syncing') {
+                badge.className = 'cursor-pointer bg-blue-50 text-blue-600 text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition shrink-0';
+                badge.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i><span class="hidden md:inline">同步中...</span>';
+            } else if (state === 'synced') {
+                badge.className = 'cursor-pointer bg-emerald-50 text-emerald-700 text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-emerald-100 transition shrink-0';
+                badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i><span class="hidden md:inline">已同步</span>';
+            } else {
+                badge.className = 'cursor-pointer bg-amber-50 text-amber-700 text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-amber-100 transition shrink-0';
+                badge.innerHTML = '<i class="fa-solid fa-cloud-exclamation"></i><span class="hidden md:inline">離線模式</span>';
+            }
+        }
+
+        async function syncFromCloud(showNotification = false) {
+            updateSyncBadge('syncing');
+            try {
+                const response = await fetch(SCRIPT_URL, { method: 'GET' });
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    if (result.sheetUrl) {
+                        cloudSheetUrl = result.sheetUrl;
+                        localStorage.setItem(SHEET_URL_KEY, cloudSheetUrl);
+                    }
+
+                    if (Array.isArray(result.records)) {
+                        mergeCloudRecords(result.records);
+                    }
+
+                    updateSyncBadge('synced');
+                    if (showNotification) {
+                        attShowToast('已從 Google 試算表同步最新紀錄', 'success');
+                    }
+                } else {
+                    updateSyncBadge('offline');
+                }
+            } catch (err) {
+                console.warn('雲端同步暫時無法連線:', err);
+                updateSyncBadge('offline');
+                if (showNotification) {
+                    attShowToast('無法讀取雲端資料，請確認 Apps Script 已部署新版本', 'error');
+                }
+            }
+        }
+
+        function mergeCloudRecords(cloudRecords) {
+            const reverseStatusMap = { '缺席': 'absent', '遲到': 'late', '早退': 'early', '出席': 'present' };
+            const classRecords = cloudRecords.filter(r => !r.className || r.className === appState.className);
+
+            const cloudDates = new Set(classRecords.map(r => r.date));
+            cloudDates.forEach(d => {
+                delete appState.records[d];
+            });
+
+            classRecords.forEach(r => {
+                const statusKey = reverseStatusMap[r.status] || 'present';
+                const noteText = r.note || '';
+                if (statusKey !== 'present' || noteText !== '') {
+                    if (!appState.records[r.date]) appState.records[r.date] = {};
+                    appState.records[r.date][String(r.studentId)] = {
+                        status: statusKey,
+                        note: noteText,
+                        letterSubmitted: r.letterStatus === '已交',
+                        submittedDate: r.submittedDate || null
+                    };
+                }
+            });
+
+            saveState();
+            renderAttendanceAll();
+        }
+
+        function openCloudSheet() {
+            if (cloudSheetUrl) {
+                window.open(cloudSheetUrl, '_blank');
+            } else {
+                attShowToast('正在取得試算表連結，請稍候再按一次...', 'info');
+                syncFromCloud(true).then(() => {
+                    if (cloudSheetUrl) window.open(cloudSheetUrl, '_blank');
+                });
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        function getStudentDayRecord(dateStr, studentId) {
+            if (appState.records[dateStr] && appState.records[dateStr][studentId]) {
+                return appState.records[dateStr][studentId];
+            }
+            return { status: 'present', note: '', letterSubmitted: false, submittedDate: null };
+        }
+
+        function setStudentStatus(studentId, newStatus) {
+            if (!appState.records[currentDate]) appState.records[currentDate] = {};
+            const existing = getStudentDayRecord(currentDate, studentId);
+
+            if (newStatus === 'present' && !existing.note) {
+                delete appState.records[currentDate][studentId];
+                if (Object.keys(appState.records[currentDate]).length === 0) {
+                    delete appState.records[currentDate];
+                }
+            } else {
+                appState.records[currentDate][studentId] = {
+                    status: newStatus,
+                    note: existing.note || '',
+                    letterSubmitted: newStatus === 'absent' ? existing.letterSubmitted : false,
+                    submittedDate: newStatus === 'absent' ? existing.submittedDate : null
+                };
+            }
+            saveState();
+            renderAttendanceAll();
+        }
+
+        function updateStudentNote(studentId, noteText) {
+            if (!appState.records[currentDate]) appState.records[currentDate] = {};
+            const existing = getStudentDayRecord(currentDate, studentId);
+            
+            if (existing.status === 'present' && noteText.trim() === '') {
+                delete appState.records[currentDate][studentId];
+            } else {
+                appState.records[currentDate][studentId] = { ...existing, note: noteText.trim() };
+            }
+            saveState();
+            renderLeaveLettersSection();
+        }
+
+        function toggleLeaveLetterStatus(dateStr, studentId) {
+            if (appState.records[dateStr] && appState.records[dateStr][studentId]) {
+                const rec = appState.records[dateStr][studentId];
+                rec.letterSubmitted = !rec.letterSubmitted;
+                rec.submittedDate = rec.letterSubmitted ? getTodayStr() : null;
+                
+                saveState();
+                renderAttendanceAll();
+
+                const student = appState.students.find(s => s.id === studentId);
+                const sName = student ? `${student.id}號 ${student.name}` : `${studentId}號`;
+                if (rec.letterSubmitted) {
+                    attShowToast(`已登記：${sName} 交回 ${dateStr} 請假信（正自動同步至雲端）`, 'success');
+                } else {
+                    attShowToast(`已還原：${sName} (${dateStr}) 標記為欠交`, 'info');
+                }
+
+                syncSpecificDateToCloud(dateStr);
+            }
+        }
+
+        function aggregateLeaveLetters() {
+            const pendingByStudent = {};
+            const submittedList = [];
+            let totalPendingCount = 0;
+
+            const sortedDates = Object.keys(appState.records).sort();
+            sortedDates.forEach(dateStr => {
+                const dayRecords = appState.records[dateStr];
+                Object.keys(dayRecords).forEach(studentId => {
+                    const rec = dayRecords[studentId];
+                    if (rec.status === 'absent') {
+                        const studentObj = appState.students.find(s => s.id === studentId) || { id: studentId, name: '(已刪除學生)' };
+                        if (!rec.letterSubmitted) {
+                            if (!pendingByStudent[studentId]) pendingByStudent[studentId] = { student: studentObj, items: [] };
+                            pendingByStudent[studentId].items.push({ date: dateStr, note: rec.note });
+                            totalPendingCount++;
+                        } else {
+                            submittedList.push({
+                                date: dateStr, studentId: studentObj.id, studentName: studentObj.name,
+                                note: rec.note, submittedDate: rec.submittedDate || dateStr
+                            });
+                        }
+                    }
+                });
+            });
+
+            const sortedPendingStudents = Object.values(pendingByStudent).sort((a, b) => parseInt(a.student.id, 10) - parseInt(b.student.id, 10));
+            submittedList.sort((a, b) => b.date.localeCompare(a.date));
+
+            return { pendingStudents: sortedPendingStudents, totalPendingCount, submittedList };
+        }
+
+        function renderAttendanceAll() {
+            document.getElementById('headerClassBadge').textContent = appState.className;
+            document.getElementById('dayOfWeekLabel').textContent = getChineseDayOfWeek(currentDate);
+
+            const letterStats = aggregateLeaveLetters();
+            updateDashboardStats(letterStats);
+            renderRollCallList(letterStats.pendingStudents);
+            renderLeaveLettersSection(letterStats);
+        }
+
+        function updateDashboardStats(letterStats) {
+            let todayAbsent = 0;
+            let todayLate = 0;
+            const dayRecords = appState.records[currentDate] || {};
+            
+            appState.students.forEach(s => {
+                const rec = dayRecords[s.id];
+                if (rec) {
+                    if (rec.status === 'absent') todayAbsent++;
+                    if (rec.status === 'late') todayLate++;
+                }
+            });
+
+            document.getElementById('statTodayAbsent').textContent = todayAbsent;
+            document.getElementById('statTodayLate').textContent = todayLate;
+            document.getElementById('statPendingLetters').textContent = letterStats.totalPendingCount;
+            document.getElementById('statPendingStudents').textContent = letterStats.pendingStudents.length;
+            document.getElementById('statSubmittedLetters').textContent = letterStats.submittedList.length;
+
+            const mobileBadge = document.getElementById('mobileBadgeCount');
+            if (letterStats.totalPendingCount > 0) {
+                mobileBadge.textContent = letterStats.totalPendingCount;
+                mobileBadge.classList.remove('hidden');
+            } else {
+                mobileBadge.classList.add('hidden');
+            }
+        }
+
+        function renderRollCallList(pendingStudents) {
+            const container = document.getElementById('studentRollCallList');
+            container.innerHTML = '';
+
+            if (appState.students.length === 0) {
+                container.innerHTML = `
+                    <div class="py-16 px-4 text-center">
+                        <div class="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-1">尚未建立學生名單</h3>
+                        <p class="text-sm text-slate-500 mb-5">請先新增班別與學生以開始點名及追蹤請假信</p>
+                        <button onclick="openRosterModal()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-sm transition">
+                            <i class="fa-solid fa-plus mr-1.5"></i>建立名單
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            const owedCountMap = {};
+            pendingStudents.forEach(p => { owedCountMap[p.student.id] = p.items.length; });
+
+            appState.students.forEach(student => {
+                const rec = getStudentDayRecord(currentDate, student.id);
+                const owedCount = owedCountMap[student.id] || 0;
+
+                let rowBg = 'bg-white hover:bg-slate-50/80';
+                if (rec.status === 'absent') rowBg = 'bg-rose-50/40';
+                else if (rec.status === 'late') rowBg = 'bg-amber-50/40';
+                else if (rec.status === 'early') rowBg = 'bg-purple-50/40';
+
+                const row = document.createElement('div');
+                row.className = `p-3.5 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${rowBg}`;
+
+                const owedBadgeHtml = owedCount > 0 
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200" title="尚有 ${owedCount} 封未交">
+                        <i class="fa-solid fa-envelope text-[10px]"></i> 欠 ${owedCount} 信
+                       </span>` : '';
+
+                row.innerHTML = `
+                    <div class="flex items-center justify-between sm:justify-start gap-3 min-w-[160px]">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center border border-slate-200">${student.id}</span>
+                            <span class="font-bold text-slate-800 text-base">${student.name}</span>
+                        </div>
+                        ${owedBadgeHtml}
+                    </div>
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 justify-end flex-1">
+                        <input type="text" value="${escapeHtml(rec.note)}" onchange="updateStudentNote('${student.id}', this.value)"
+                            placeholder="${rec.status === 'absent' ? '請假原因 (如:病假)' : '備註...'}" 
+                            class="w-full sm:w-36 md:w-44 px-2.5 py-1.5 text-xs bg-white border ${rec.status !== 'present' ? 'border-slate-300' : 'border-slate-200'} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700">
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/60 shrink-0">
+                            <button onclick="setStudentStatus('${student.id}', 'present')" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${rec.status === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">出席</button>
+                            <button onclick="setStudentStatus('${student.id}', 'absent')" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${rec.status === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">缺席</button>
+                            <button onclick="setStudentStatus('${student.id}', 'late')" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${rec.status === 'late' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">遲到</button>
+                            <button onclick="setStudentStatus('${student.id}', 'early')" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${rec.status === 'early' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">早退</button>
+                        </div>
+                    </div>`;
+                container.appendChild(row);
+            });
+        }
+
+        function renderLeaveLettersSection(letterStats = null) {
+            if (!letterStats) letterStats = aggregateLeaveLetters();
+            
+            document.getElementById('pendingHeaderBadge').textContent = `${letterStats.totalPendingCount} 封欠交`;
+            document.getElementById('submittedCountBadge').textContent = letterStats.submittedList.length;
+
+            const pendingContainer = document.getElementById('pendingLettersContainer');
+            pendingContainer.innerHTML = '';
+
+            if (letterStats.pendingStudents.length === 0) {
+                pendingContainer.innerHTML = `
+                    <div class="py-10 px-4 text-center">
+                        <div class="w-14 h-14 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                        <p class="font-bold text-slate-700">太好了！無需跟進</p>
+                        <p class="text-xs text-slate-400 mt-1">目前沒有任何欠交請假信的紀錄</p>
+                    </div>`;
+            } else {
+                letterStats.pendingStudents.forEach(group => {
+                    const card = document.createElement('div');
+                    card.className = 'border border-amber-200/80 bg-amber-50/30 rounded-xl p-3.5 space-y-2.5';
+                    const datesHtml = group.items.map(item => `
+                        <div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200/80 shadow-2xs">
+                            <div class="flex flex-col">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded">欠交</span>
+                                    <span class="text-sm font-bold text-slate-800">${item.date}</span>
+                                    <span class="text-xs text-slate-500">${getChineseDayOfWeek(item.date)}</span>
+                                </div>
+                                ${item.note ? `<span class="text-xs text-slate-500 mt-1 ml-1"><i class="fa-regular fa-comment-dots mr-1"></i>${escapeHtml(item.note)}</span>` : ''}
+                            </div>
+                            <button onclick="toggleLeaveLetterStatus('${item.date}', '${group.student.id}')" class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 rounded-lg text-xs font-bold transition shadow-2xs active:scale-95">
+                                <i class="fa-regular fa-square-check"></i><span>剔選已交</span>
+                            </button>
+                        </div>`).join('');
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-md bg-amber-500 text-white font-bold text-xs flex items-center justify-center">${group.student.id}</span>
+                                <span class="font-bold text-slate-800 text-base">${group.student.name}</span>
+                            </div>
+                            <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">共欠 ${group.items.length} 封</span>
+                        </div>
+                        <div class="space-y-2">${datesHtml}</div>`;
+                    pendingContainer.appendChild(card);
+                });
+            }
+
+            const submittedContainer = document.getElementById('submittedHistoryContainer');
+            submittedContainer.innerHTML = '';
+
+            if (letterStats.submittedList.length === 0) {
+                submittedContainer.innerHTML = `<p class="p-4 text-center text-xs text-slate-400">暫無已交請假信紀錄</p>`;
+            } else {
+                letterStats.submittedList.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 px-4 flex items-center justify-between hover:bg-slate-50 text-sm';
+                    row.innerHTML = `
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-700">${item.studentId}號 ${item.studentName}</span>
+                                <span class="text-xs text-slate-500">缺席日：${item.date}</span>
+                            </div>
+                            <div class="text-[11px] text-emerald-600 mt-0.5"><i class="fa-solid fa-check mr-1"></i>已交回 (登記日: ${item.submittedDate}) ${item.note ? `· ${escapeHtml(item.note)}` : ''}</div>
+                        </div>
+                        <button onclick="toggleLeaveLetterStatus('${item.date}', '${item.studentId}')" class="text-xs text-slate-400 hover:text-amber-600 px-2 py-1 rounded hover:bg-amber-50 transition" title="還原為欠交"><i class="fa-solid fa-rotate-left mr-1"></i>還原</button>`;
+                    submittedContainer.appendChild(row);
+                });
+            }
+        }
+
+        function changeDate(offset) {
+            currentDate = getOffsetDateStr(currentDate, offset);
+            document.getElementById('datePicker').value = currentDate;
+            renderAttendanceAll();
+        }
+
+        function onDateChange(newDate) {
+            if (!newDate) return;
+            currentDate = newDate;
+            renderAttendanceAll();
+        }
+
+        function goToToday() {
+            currentDate = getTodayStr();
+            lastKnownToday = currentDate;
+            document.getElementById('datePicker').value = currentDate;
+            renderAttendanceAll();
+        }
+
+        function markAllPresent() {
+            if (appState.students.length === 0) return attShowToast('請先設定學生名單', 'error');
+            showConfirm('重設當日點名', `確定要將 ${currentDate} 全班重設為「出席」嗎？（當日的缺席與備註將會清除）`, () => {
+                delete appState.records[currentDate];
+                saveState();
+                renderAttendanceAll();
+                attShowToast(`已將 ${currentDate} 重設為全班出席`, 'info');
+            });
+        }
+
+        function toggleSubmittedHistory() {
+            isSubmittedExpanded = !isSubmittedExpanded;
+            const container = document.getElementById('submittedHistoryContainer');
+            const chevron = document.getElementById('submittedChevron');
+            if (isSubmittedExpanded) {
+                container.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            } else {
+                container.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
+            }
+        }
+
+        function switchMobileTab(tab) {
+            const secRoll = document.getElementById('sectionRollCall');
+            const secLet = document.getElementById('sectionLetters');
+            const btnRoll = document.getElementById('tabBtnRollCall');
+            const btnLet = document.getElementById('tabBtnLetters');
+
+            if (tab === 'rollcall') {
+                secRoll.classList.remove('hidden');
+                secLet.classList.add('hidden', 'lg:block');
+                btnRoll.className = 'flex-1 py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition';
+                btnLet.className = 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 transition relative';
+            } else {
+                secRoll.classList.add('hidden', 'lg:block');
+                secLet.classList.remove('hidden');
+                btnLet.className = 'flex-1 py-2 text-sm font-bold rounded-lg bg-white text-amber-600 shadow-sm transition relative';
+                btnRoll.className = 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 transition';
+            }
+        }
+
+        function openRosterModal() {
+            document.getElementById('inputClassName').value = appState.className === '未設定班別' ? '' : appState.className;
+            document.getElementById('inputStudentList').value = appState.students.map(s => `${s.id} ${s.name}`).join('\n');
+            document.getElementById('rosterModal').classList.remove('hidden');
+        }
+
+        function closeRosterModal() {
+            document.getElementById('rosterModal').classList.add('hidden');
+        }
+
+        function saveRoster() {
+            const newClassName = document.getElementById('inputClassName').value.trim() || '未設定班別';
+            const rawLines = document.getElementById('inputStudentList').value.split('\n');
+            const parsedStudents = [];
+            let autoIdCounter = 1;
+
+            rawLines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+                const match = trimmed.match(/^(\d+)[\.\、\s\t]+(.+)$/);
+                if (match) {
+                    parsedStudents.push({ id: String(parseInt(match[1], 10)), name: match[2].trim() });
+                } else {
+                    parsedStudents.push({ id: String(autoIdCounter), name: trimmed });
+                }
+                autoIdCounter++;
+            });
+
+            parsedStudents.sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10));
+            appState.className = newClassName;
+            appState.students = parsedStudents;
+            saveState();
+            renderAttendanceAll();
+            closeRosterModal();
+            attShowToast(`已儲存名單，共 ${parsedStudents.length} 位學生`, 'success');
+        }
+
+        function openDataModal() {
+            document.getElementById('dataModal').classList.remove('hidden');
+        }
+
+        function closeDataModal() {
+            document.getElementById('dataModal').classList.add('hidden');
+        }
+
+        function exportCSV() {
+            const statusMap = { 'absent': '缺席', 'late': '遲到', 'early': '早退', 'present': '出席' };
+            let csvRows = [['班別', '日期', '星期', '學號', '姓名', '狀態', '請假信狀態', '交信日期', '備註']];
+
+            Object.keys(appState.records).sort().forEach(dateStr => {
+                const dayRecs = appState.records[dateStr];
+                Object.keys(dayRecs).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).forEach(studentId => {
+                    const rec = dayRecs[studentId];
+                    const student = appState.students.find(s => s.id === studentId);
+                    const sName = student ? student.name : '未知';
+                    const letterStatus = rec.status === 'absent' ? (rec.letterSubmitted ? '已交' : '欠交') : '-';
+
+                    csvRows.push([
+                        appState.className, dateStr, getChineseDayOfWeek(dateStr), studentId, sName,
+                        statusMap[rec.status] || rec.status, letterStatus, rec.submittedDate || '', `"${(rec.note || '').replace(/"/g, '""')}"`
+                    ]);
+                });
+            });
+
+            if (csvRows.length === 1) return attShowToast('目前沒有考勤紀錄可供匯出', 'info');
+
+            const blob = new Blob(['\uFEFF' + csvRows.map(e => e.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `${appState.className}_考勤及請假信紀錄_${getTodayStr()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            attShowToast('CSV 報表已下載', 'success');
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `${appState.className}_備份_${getTodayStr()}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            attShowToast('備份檔案已下載', 'success');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.students) && typeof imported.records === 'object') {
+                        appState = imported;
+                        saveState();
+                        renderAttendanceAll();
+                        closeDataModal();
+                        attShowToast('資料已成功還原！', 'success');
+                    } else attShowToast('檔案格式不正確', 'error');
+                } catch (err) {
+                    attShowToast('讀取備份檔失敗', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmClearAll() {
+            showConfirm('清空本機暫存紀錄', '確定要刪除本機所有日期的缺席、遲到及請假信紀錄嗎？（若雲端試算表已有紀錄，下次同步時會重新載入）', () => {
+                appState.records = {};
+                saveState();
+                renderAttendanceAll();
+                closeDataModal();
+                attShowToast('已清空本機暫存紀錄', 'info');
+            });
+        }
+
+        function buildPayloadForDate(targetDate) {
+            const statusMap = { 'absent': '缺席', 'late': '遲到', 'early': '早退', 'present': '出席' };
+            const dateRecords = appState.records[targetDate] || {};
+            return appState.students.map(student => {
+                const rec = dateRecords[student.id] || { status: 'present', note: '', letterSubmitted: false, submittedDate: null };
+                const letterStatus = rec.status === 'absent' ? (rec.letterSubmitted ? '已交' : '欠交') : '-';
+                return {
+                    date: targetDate,
+                    className: appState.className,
+                    studentId: student.id,
+                    studentName: student.name,
+                    status: statusMap[rec.status] || '出席',
+                    letterStatus: letterStatus,
+                    submittedDate: rec.submittedDate || '',
+                    note: rec.note || ''
+                };
+            });
+        }
+
+        async function syncSpecificDateToCloud(targetDate) {
+            try {
+                const payload = buildPayloadForDate(targetDate);
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                updateSyncBadge('synced');
+            } catch (err) {
+                console.warn('背景更新請假信狀態失敗', err);
+            }
+        }
+
+        async function submitAttendanceToCloud() {
+            if (isSubmitting) return;
+
+            if (appState.students.length === 0) {
+                attShowToast('請先設定班別與學生名單', 'error');
+                return;
+            }
+
+            const payload = buildPayloadForDate(currentDate);
+            const absentCount = payload.filter(p => p.status === '缺席').length;
+
+            showConfirm(
+                '確認提交今日紀錄',
+                `日期：${currentDate} (${getChineseDayOfWeek(currentDate)})\n全班共 ${appState.students.length} 人，其中缺席 ${absentCount} 人。\n確定要將紀錄上傳至 Google Sheets 嗎？`,
+                async () => {
+                    isSubmitting = true;
+                    const btn = document.getElementById('submitCloudBtn');
+                    const originalHtml = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>上傳中...';
+
+                    try {
+                        attShowToast('正在上傳至雲端...', 'info');
+                        const response = await fetch(SCRIPT_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(payload)
+                        });
+                        
+                        const result = await response.json();
+                        if (result.status === 'success') {
+                            if (result.sheetUrl) {
+                                cloudSheetUrl = result.sheetUrl;
+                                localStorage.setItem(SHEET_URL_KEY, cloudSheetUrl);
+                            }
+                            updateSyncBadge('synced');
+                            attShowToast('✅ 今日紀錄已成功上傳至試算表！', 'success');
+                        } else {
+                            attShowToast('❌ 上傳失敗：' + result.message, 'error');
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        attShowToast('⚠️ 連線失敗，請檢查網路狀態或試算表權限', 'error');
+                    } finally {
+                        isSubmitting = false;
+                        btn.disabled = false;
+                        btn.innerHTML = originalHtml;
+                    }
+                }
+            );
+        }
+
+        function attShowToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-800 text-white';
+            let iconHtml = '<i class="fa-solid fa-circle-info text-blue-400"></i>';
+            if (type === 'success') { bgClass = 'bg-emerald-700 text-white'; iconHtml = '<i class="fa-solid fa-circle-check text-emerald-200"></i>'; }
+            else if (type === 'error') { bgClass = 'bg-rose-700 text-white'; iconHtml = '<i class="fa-solid fa-circle-exclamation text-rose-200"></i>'; }
+
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `${iconHtml}<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        let pendingConfirmCallback = null;
+        function showConfirm(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById('confirmActionBtn').addEventListener('click', () => {
+            if (pendingConfirmCallback) pendingConfirmCallback();
+            closeConfirmModal();
+        });
+
+        // 將點名系統的內聯事件函數掛載至全域 window
+        window.syncFromCloud = syncFromCloud;
+        window.openCloudSheet = openCloudSheet;
+        window.openRosterModal = openRosterModal;
+        window.closeRosterModal = closeRosterModal;
+        window.saveRoster = saveRoster;
+        window.openDataModal = openDataModal;
+        window.closeDataModal = closeDataModal;
+        window.exportCSV = exportCSV;
+        window.exportJSON = exportJSON;
+        window.importJSON = importJSON;
+        window.confirmClearAll = confirmClearAll;
+        window.closeConfirmModal = closeConfirmModal;
+        window.switchMobileTab = switchMobileTab;
+        window.changeDate = changeDate;
+        window.onDateChange = onDateChange;
+        window.goToToday = goToToday;
+        window.markAllPresent = markAllPresent;
+        window.submitAttendanceToCloud = submitAttendanceToCloud;
+        window.toggleSubmittedHistory = toggleSubmittedHistory;
+        window.setStudentStatus = setStudentStatus;
+        window.updateStudentNote = updateStudentNote;
+        window.toggleLeaveLetterStatus = toggleLeaveLetterStatus;
     </script>
 </body>
 </html>
