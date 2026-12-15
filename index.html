@@ -598,7 +598,7 @@
             
             <div class="space-y-8 relative z-10">
 
-                <!-- ===== 僅限超級管理員 (admin@coms.hk) 可見及修改之區塊 ===== -->
+                <!-- ===== 僅限超級管理員 (admin4c@coms.hk) 可見及修改之區塊 ===== -->
                 <div id="super-admin-only-sections" style="display: none;" class="space-y-8">
                     <!-- 1. 班級相簿管理區塊 -->
                     <div class="bg-slate-100/80 p-6 rounded-2xl border border-slate-300 shadow-sm">
@@ -708,7 +708,7 @@
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         // 權限帳號設定
-        const SUPER_ADMIN_EMAIL = "admin@coms.hk";
+        const SUPER_ADMIN_EMAIL = "admin4c@coms.hk";
         const TEACHER_EMAIL = "ccs@coms.hk";
 
         // Firebase 專案金鑰設定
@@ -810,7 +810,7 @@
                         userBadge.innerHTML = `<span>●</span> 已登入：${escapeHtml(user.email)}（${roleLabel}）`;
                     }
 
-                    // 只有 admin@coms.hk 能看到並修改「班級相簿」與「側邊選單」
+                    // 只有 admin4c@coms.hk 能看到並修改「班級相簿」與「側邊選單」
                     if (superAdminPanel) {
                         superAdminPanel.style.display = isSuper ? 'block' : 'none';
                     }
@@ -964,7 +964,7 @@
                 }
             });
 
-            // 登入成功後（ccs@coms.hk 或 admin@coms.hk），在導航選單出現「班主任點名」分頁
+            // 登入成功後（ccs@coms.hk 或 admin4c@coms.hk），在導航選單出現「班主任點名」分頁
             let staffMenuHtml = '';
             if (isAuthorizedStaff()) {
                 staffMenuHtml = `
@@ -1393,7 +1393,7 @@
                 }
             };
 
-            // 只有 admin@coms.hk 才寫入 albums 與 menuRaw
+            // 只有 admin4c@coms.hk 才寫入 albums 與 menuRaw
             if (isSuperAdminUser()) {
                 payloadToSave.menuRaw = document.getElementById('edit-menu').value || defaultMenuRaw;
                 payloadToSave.albums = editingAlbums.map(a => ({
